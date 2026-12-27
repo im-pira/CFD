@@ -1,0 +1,47 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Status {
+  OPEN
+  CLOSE
+}
+
+enum Side {
+  BUY
+  SELL
+}
+
+model User {
+  id       Int     @id @default(autoincrement())
+  name     String
+  email    String  @unique
+  password String
+  balance  Decimal @default(10000)
+  trade    Trade[]
+}
+
+model Trade {
+  id           Int       @id @default(autoincrement())
+  userId       Int
+  user         User      @relation(fields: [userId], references: [id])
+  asset        String
+  quantity     Decimal
+  status       Status  @default(OPEN)
+  openingPrice Decimal
+  closingPrice Decimal?
+  side         Side
+  profit       Decimal?
+  openAt       DateTime  @default(now())
+  closedAt     DateTime?
+}
