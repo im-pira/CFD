@@ -1,5 +1,6 @@
 import express from "express";
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 import { prisma } from "./db.js";
 
 const app = express();
@@ -38,13 +39,19 @@ app.post("/signin", async (req, res) => {
     return res.status(401).json({ error: "Invalid credentials" });
   }
 
-  const isCorrect = await bcrypt.compare(password, user.password);
-  if (!isCorrect) {
+  const isCorrectPassword = await bcrypt.compare(password, user.password);
+  if (!isCorrectPassword) {
     return res.status(401).json({ error: "Invalid credentials" });
   }
 
-  return res.status(200).json({ msg: "signin successful" });
+  const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET!, {
+    expiresIn: "7d",
+  });
+
+  return res.status(200).json({ msg: "successful signin", token });
 });
+
+
 
 app.listen(3000, () => {
   console.log("Port is running on 3000");
