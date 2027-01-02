@@ -51,8 +51,6 @@ app.post("/signin", async (req, res) => {
   return res.status(200).json({ msg: "successful signin", token });
 });
 
-
-
 app.listen(3000, () => {
   console.log("Port is running on 3000");
 });
